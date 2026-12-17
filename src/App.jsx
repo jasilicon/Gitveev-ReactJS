@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import Search from './Search'
 import Profile from './Profile'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 function App() {
 
   return (
@@ -9,7 +8,8 @@ function App() {
      <BrowserRouter>
         <Routes>
           <Route path='/' element={<Search/>}/>
-          <Route path='/profile' element={<Profile/>}/>
+          <Route path='/profile/:username' element={<Profile/>}/>
+          <Route path='*' element={<Navigate to="/" replace/>}/>
         </Routes>
      </BrowserRouter>
     </>

@@ -1,28 +1,76 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 export default function Profile(){
+    const {username} = useParams();
     const location = useLocation();
+    const initialUser = 
+        location.state?.login?.toLowerCase() === username.toLowerCase() 
+        ? location.state 
+        : null;
     const navigate = useNavigate();
-    const user = location.state;
-    console.log(user);
+    const [userData, setUserData] = useState(initialUser);
     const [repo, setRepo] = useState([]);
+    const [loading, setLoading] = useState(!initialUser);
+    const [error, setError] = useState("");  
     useEffect(()=>{
         async function loadRepo() {
+            setError("");
+
+            if(!initialUser){
+                try {
+                        setLoading(true);
+
+                        const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
+                        if(!resp.ok) {
+                            setLoading(false);
+                            setError("User Not Found!");
+                            return
+                        };
+                        const data = await resp.json();
+                        setUserData(data);
+                } catch (error) {
+                    setError("Network Error. Check your connection!")
+                    setLoading(false);
+                    
+                }
+                setLoading(false);
+            } else {
+                    setUserData(initialUser);
+                    setLoading(false);
+            }
             try {
-                const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(user.login)}/repos`);
+                const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
                 if(!resp.ok) return;
                 const data = await resp.json();
                 setRepo(data);
-            } catch (error) {
+                } catch (error) {
                 
+                }
             }
-            }
-        if(user?.login){
-            loadRepo();
-        }
-    }, [user?.login]);
-    
+        loadRepo();
+    },  [location.state, username]);
+    if(loading){
+        return(<>
+            <div className="text-slate-300 flex items-center justify-center min-h-screen"> 
+                Loading...
+            </div>
+        </>);
+    }
+     if(error || !userData){
+        return(<>
+            <div className="text-slate-300 flex items-center justify-center flex-col min-h-screen"> 
+               <p
+               className="text-red-400 font-semibold"
+               >{error || "User not found"}</p>
+               <button onClick={()=>navigate("/")}
+                className="text-slate-400 hover:text-slate-100 cursor-pointer text-sm"
+                >
+               ← Back to search
+               </button>
+            </div>
+        </>);
+    }
     return(
         <>
         <div className="max-w-4xl space-y-12 p-6 sm:p-10 mx-auto">
@@ -32,26 +80,26 @@ export default function Profile(){
                 ← Back to Search
             </button>
             <div className="flex flex-col sm:flex-row items-center gap-8 pb-8 border-b border-slate-700">
-                <img src={user.avatar_url} 
+                <img src={userData.avatar_url} 
                     alt="Avatar Picture" 
                     className="rounded-full border-2 border-slate-600 w-32 h-32 object-cover"
                     />
                 <div className="text-center sm:text-left">
                     <a className="text-slate-100 text-4xl font-bold cursor-pointer hover:text-slate-300 "
-                    href={user.html_url}
+                    href={userData.html_url}
                     target="_blank"
                     rel="noreferrer"
                     >
-                        {user.name}
+                        {userData.name}
                     </a>
                     <div className="flex flex-row gap-8">
                         <div>
                             <p className="text-slate-400 text-sm">Followers</p>
-                            <p className="text-slate-100 font-semibold text-2xl">{user.followers}</p>
+                            <p className="text-slate-100 font-semibold text-2xl">{userData.followers}</p>
                         </div>
                         <div>
                             <p className="text-slate-400 text-sm">Following</p>
-                            <p className="text-slate-100 font-semibold text-2xl">{user.following}</p>
+                            <p className="text-slate-100 font-semibold text-2xl">{userData.following}</p>
                         </div>
                     </div>
                 </div>

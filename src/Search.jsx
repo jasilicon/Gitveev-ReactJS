@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 export default function Search(){
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -19,7 +19,7 @@ export default function Search(){
                 return
             };
             const data = await resp.json();
-            navigate("/profile",{state:data});
+            navigate(`/profile/${encodeURIComponent(data.login)}`,{state:data});
 
         } catch (error) {
 
