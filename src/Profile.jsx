@@ -22,9 +22,19 @@ export default function Profile(){
                         setLoading(true);
 
                         const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
-                        if(!resp.ok) {
+                        if(resp.status === 404){
                             setLoading(false);
                             setError("User Not Found!");
+                            return
+                        }
+                        if(resp.status === 403){
+                            setLoading(false);
+                            setError("Rate limit reached. Try again later");
+                            return
+                        }
+                        if(!resp.ok) {
+                            setLoading(false);
+                            setError("Something went wrong. Try again.");
                             return
                         };
                         const data = await resp.json();
@@ -38,7 +48,18 @@ export default function Profile(){
             } 
                 try {
                     const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
-                    if(!resp.ok) return;
+                    if(resp.status === 404){
+                            setError("User Not Found!");
+                            return
+                        }
+                    if(resp.status === 403){
+                        setError("Rate limit reached. Try again later");
+                        return
+                    }
+                    if(!resp.ok){
+                        setError("Something went wrong. Try again.");
+                        return;
+                    }
                     const data = await resp.json();
                     setRepo(data);
                 } catch (error) {
@@ -88,7 +109,7 @@ export default function Profile(){
                     target="_blank"
                     rel="noreferrer"
                     >
-                        {userData.name}
+                        {userData.name || userData.login}
                     </a>
                     <div className="flex flex-row gap-8">
                         <div>

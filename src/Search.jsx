@@ -14,16 +14,26 @@ export default function Search(){
         setLoading(true);
         try {
             const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(submittedUsername)}`);
+            if(resp.status === 404){
+                            setLoading(false);
+                            setError("User Not Found!");
+                            return
+                        }
+            if(resp.status === 403){
+                setLoading(false);
+                setError("Rate limit reached. Try again later");
+                return
+            }
             if(!resp.ok) {
-                setError("User Not Found!");
+                setError("Something went wrong. Try again.");
                 return
             };
             const data = await resp.json();
             navigate(`/profile/${encodeURIComponent(data.login)}`,{state:data});
 
         } catch (error) {
+                setError("Network Error. Check your connection!")
 
-            console.log(error);
         } finally{
             setLoading(false);
         }
