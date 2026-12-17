@@ -32,22 +32,20 @@ export default function Profile(){
                 } catch (error) {
                     setError("Network Error. Check your connection!")
                     setLoading(false);
-                    
+                    return;
                 }
                 setLoading(false);
-            } else {
-                    setUserData(initialUser);
-                    setLoading(false);
-            }
-            try {
-                const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
-                if(!resp.ok) return;
-                const data = await resp.json();
-                setRepo(data);
+            } 
+                try {
+                    const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
+                    if(!resp.ok) return;
+                    const data = await resp.json();
+                    setRepo(data);
                 } catch (error) {
-                
                 }
-            }
+            
+            
+        }
         loadRepo();
     },  [location.state, username]);
     if(loading){
