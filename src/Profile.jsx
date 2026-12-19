@@ -13,6 +13,8 @@ export default function Profile(){
     const [repo, setRepo] = useState([]);
     const [loading, setLoading] = useState(!initialUser);
     const [error, setError] = useState("");  
+    const [repoError, setRepoError] = useState("");
+    const [repoLoading, setRepoLoading] = useState(true);
     useEffect(()=>{
         async function loadRepo() {
             setError("");
@@ -47,22 +49,27 @@ export default function Profile(){
                 setLoading(false);
             } 
                 try {
+                    setRepoError("");
+                    setRepoLoading(true);
                     const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
                     if(resp.status === 404){
-                            setError("User Not Found!");
+                            setRepoError("Repositories Not Found!");
                             return
                         }
                     if(resp.status === 403){
-                        setError("Rate limit reached. Try again later");
+                        setRepoError("Rate limit reached. Try again later");
                         return
                     }
                     if(!resp.ok){
-                        setError("Something went wrong. Try again.");
+                        setRepoError("Something went wrong. Try again.");
                         return;
                     }
                     const data = await resp.json();
                     setRepo(data);
                 } catch (error) {
+                    setRepoError("Could not load repositories.")
+                } finally {
+                    setRepoLoading(false);
                 }
             
             
@@ -126,7 +133,11 @@ export default function Profile(){
             </div>
             <div className="space-y-5">
                 <h2 className="text-slate-300 text-xl font-semibold">Public Repositories ({repo.length})</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 sm:grid-cols-2 gap-5">
+                
+                {repoLoading? (<p className="text-slate-400 text-sm">Loading repositories...</p>)
+                : repoError? (<p className="text-red-400 text-sm">{repoError}</p>) 
+                : repo.length === 0 ? (<p className="text-slate-400 text-sm">No public repositories yet.</p>)
+                : (<div className="grid grid-cols-1 md:grid-cols-3 sm:grid-cols-2 gap-5">
                     {repo.map((r)=> (
                             <a 
                             href={r.html_url}
@@ -139,6 +150,8 @@ export default function Profile(){
                             </a>
                         ))}
                 </div>
+                )}
+
             </div>
 
         </div>
