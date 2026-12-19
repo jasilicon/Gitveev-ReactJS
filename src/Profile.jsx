@@ -51,7 +51,7 @@ export default function Profile(){
                 try {
                     setRepoError("");
                     setRepoLoading(true);
-                    const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos`);
+                    const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=30`);
                     if(resp.status === 404){
                             setRepoError("Repositories Not Found!");
                             return
@@ -107,7 +107,7 @@ export default function Profile(){
             </button>
             <div className="flex flex-col sm:flex-row items-center gap-8 pb-8 border-b border-slate-700">
                 <img src={userData.avatar_url} 
-                    alt="Avatar Picture" 
+                    alt={userData.login} 
                     className="rounded-full border-2 border-slate-600 w-32 h-32 object-cover"
                     />
                 <div className="text-center sm:text-left">
@@ -118,7 +118,13 @@ export default function Profile(){
                     >
                         {userData.name || userData.login}
                     </a>
-                    <div className="flex flex-row gap-8">
+                        {userData.bio && (
+                        <p className="mt-3 mb-4 max-w-xl rounded-md bg-slate-800/60 border border-slate-700 border-l-2 border-l-slate-400 px-3 py-2 text-center text-sm text-slate-300">
+                            <span className="text-slate-500 select-none">// </span>
+                            {userData.bio}
+                        </p>
+                        )}
+                    <div className="flex flex-row gap-8 justify-center sm:justify-start">
                         <div>
                             <p className="text-slate-400 text-sm">Followers</p>
                             <p className="text-slate-100 font-semibold text-2xl">{userData.followers}</p>
@@ -141,12 +147,31 @@ export default function Profile(){
                     {repo.map((r)=> (
                             <a 
                             href={r.html_url}
-                            className="tracking-wide text-slate-200 border border-slate-700 rounded-lg bg-slate-800/60 p-4 hover:border-green-500 hover:text-white transition truncate"
+                            className="group min-w-0 flex flex-col justify-between gap-4 border border-slate-700 rounded-lg bg-slate-800/60 p-4 hover:border-green-500 transition"
                              key={r.id}
                              target="_blank"
                              rel="noreferrer"
                             >
-                                {r.name}
+                                <div className="space-y-1">
+                                    <h3 className="font-semibold text-slate-100 group-hover:text-green-400 transition truncate">
+                                    {r.name}
+                                    </h3>
+                                    <p className="text-sm text-slate-400 line-clamp-2">
+                                    {r.description || "No description provided."}
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center text-xs text-slate-400">
+                                    {r.language && (
+                                    <span className="px-2 py-0.5 rounded bg-slate-700/70 text-slate-300">
+                                        {r.language}
+                                    </span>
+                                    )}
+                                    <span className="ml-auto flex items-center gap-1">
+                                    <span className="text-yellow-400">★</span>
+                                    {r.stargazers_count}
+                                    </span>
+                                </div>    
                             </a>
                         ))}
                 </div>
